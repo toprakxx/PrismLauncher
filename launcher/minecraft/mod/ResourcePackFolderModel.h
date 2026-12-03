@@ -16,7 +16,6 @@ class ResourcePackFolderModel : public ResourceFolderModel {
         ProviderColumn,
         SizeColumn,
         FileNameColumn,
-        LockUpdateColumn,
         NumColumns
     };
 
@@ -29,8 +28,6 @@ class ResourcePackFolderModel : public ResourceFolderModel {
     QString id() const override { return "resourcepacks"; }
 
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
-
-    QList<MultiDecorationItemDelegate::Icon> icons(int row) const override;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
     int columnCount(const QModelIndex& parent) const override;

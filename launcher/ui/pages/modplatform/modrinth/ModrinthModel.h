@@ -66,8 +66,6 @@ class ModpackListModel : public QAbstractListModel {
     auto data(const QModelIndex& index, int role) const -> QVariant override;
     bool setData(const QModelIndex& index, const QVariant& value, int role) override;
 
-    void setActiveJob(NetJob::Ptr ptr) { m_jobPtr = ptr; }
-
     /* Ask the API for more information */
     void fetchMore(const QModelIndex& parent) override;
     void refresh();
@@ -98,8 +96,6 @@ class ModpackListModel : public QAbstractListModel {
    protected:
     void requestLogo(const QString& logo, const QString& url);
 
-    inline auto getMineVersions() const -> std::vector<Version>;
-
    protected:
     ModrinthPage* m_parent;
 
@@ -120,7 +116,5 @@ class ModpackListModel : public QAbstractListModel {
 
     std::shared_ptr<QByteArray> m_allResponse = std::make_shared<QByteArray>();
     QByteArray m_specificResponse;
-
-    int m_modpacksPerPage = 20;
 };
 }  // namespace Modrinth

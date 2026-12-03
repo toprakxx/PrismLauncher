@@ -37,7 +37,6 @@
 
 #include "DataPackFolderModel.h"
 
-#include <QIcon>
 #include <QStyle>
 
 #include "minecraft/mod/tasks/LocalDataPackParseTask.h"
@@ -45,15 +44,16 @@
 DataPackFolderModel::DataPackFolderModel(const QString& dir, MinecraftInstance* instance, bool isIndexed, bool createDir, QObject* parent)
     : ResourceFolderModel(QDir(dir), instance, isIndexed, createDir, parent)
 {
-    m_columnNames = QStringList({ "Enable", "Name", "Version", "Pack Format", "Last Modified", "Size", "File Name", "Update" });
+    m_columnNames = QStringList({ "Enable", "Name", "Version", "Pack Format", "Last Modified", "Size", "File Name" });
     m_columnNamesTranslated =
-        QStringList({ "", tr("Name"), tr("Version"), tr("Pack Format"), tr("Last Modified"), tr("Size"), tr("File Name"), tr("Update") });
-    m_columnSortKeys = { SortType::Enabled, SortType::Name, SortType::Version,  SortType::PackFormat,
-                         SortType::Date,    SortType::Size, SortType::Filename, SortType::LockUpdate };
-    m_columnResizeModes = { QHeaderView::Fixed,       QHeaderView::Stretch,          QHeaderView::Interactive,
-                            QHeaderView::Interactive, QHeaderView::ResizeToContents, QHeaderView::Interactive,
-                            QHeaderView::Interactive, QHeaderView::Interactive };
-    m_columnsHideable = { false, false, true, true, true, true, true, true };
+        QStringList({ "", tr("Name"), tr("Version"), tr("Pack Format"), tr("Last Modified"), tr("Size"), tr("File Name") });
+    m_columnSortKeys = { SortType::Enabled, SortType::Name, SortType::Version, SortType::PackFormat,
+                         SortType::Date,    SortType::Size, SortType::Filename };
+    m_columnResizeModes = { QHeaderView::Fixed,       QHeaderView::Stretch,     QHeaderView::Interactive, QHeaderView::Interactive,
+                            QHeaderView::Interactive, QHeaderView::Interactive, QHeaderView::Interactive };
+    m_columnsHideable = {
+        false, false, true, true, true, true, true,
+    };
 }
 
 QVariant DataPackFolderModel::data(const QModelIndex& index, int role) const
@@ -110,9 +110,6 @@ QVariant DataPackFolderModel::data(const QModelIndex& index, int role) const
         case SizeColumn:
             mappedIndex = index.siblingAtColumn(ResourceFolderModel::SizeColumn);
             break;
-        case LockUpdateColumn:
-            mappedIndex = index.siblingAtColumn(ResourceFolderModel::LockUpdateColumn);
-            break;
         default:
             break;
     }
@@ -122,25 +119,6 @@ QVariant DataPackFolderModel::data(const QModelIndex& index, int role) const
     }
 
     return {};
-}
-
-QList<MultiDecorationItemDelegate::Icon> DataPackFolderModel::icons(int row) const
-{
-    auto result = ResourceFolderModel::icons(row);
-    static const QSize s_iconSize = { 32, 32 };
-
-    if (m_showImages) {
-        QIcon icon;
-        if (const auto pixmap = at(row).image(s_iconSize, Qt::KeepAspectRatio); !pixmap.isNull()) {
-            icon = pixmap;
-        } else {
-            icon = QIcon::fromTheme("datapacks");
-        }
-
-        result.prepend({ .icon = icon, .size = s_iconSize });
-    }
-
-    return result;
 }
 
 QVariant DataPackFolderModel::headerData(int section, [[maybe_unused]] Qt::Orientation orientation, int role) const
@@ -155,7 +133,6 @@ QVariant DataPackFolderModel::headerData(int section, [[maybe_unused]] Qt::Orien
                 case DateColumn:
                 case SizeColumn:
                 case FileNameColumn:
-                case LockUpdateColumn:
                     return columnNames().at(section);
                 default:
                     return {};
@@ -178,8 +155,6 @@ QVariant DataPackFolderModel::headerData(int section, [[maybe_unused]] Qt::Orien
                     return tr("The size of the data pack.");
                 case FileNameColumn:
                     return tr("The file name of the data pack.");
-                case LockUpdateColumn:
-                    return tr("Should this data pack be updated?");
                 default:
                     return {};
             }
